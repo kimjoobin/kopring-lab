@@ -1,0 +1,10 @@
+spring:
+  docker:
+    compose:
+      lifecycle-management: start-only # shop을 꺼도 admin이 쓰는 MySQL은 살려 둔다
+      skip:
+        in-tests: false # 테스트도 compose의 MySQL을 쓴다
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # 테이블은 Flyway가 만든다. 엔티티에 맞는 테이블이나 컬럼이 없으면 앱이 뜨지 않는다

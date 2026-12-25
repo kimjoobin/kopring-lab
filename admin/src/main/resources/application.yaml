@@ -1,0 +1,8 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: admin
+  config:
+    import: classpath:application-core.yaml

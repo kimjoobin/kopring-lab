@@ -1,56 +1,56 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+
 plugins {
-	kotlin("jvm") version "2.4.20"
-	kotlin("plugin.spring") version "2.4.20"
-	id("org.springframework.boot") version "4.1.1"
-	id("io.spring.dependency-management") version "1.1.7"
-	kotlin("plugin.jpa") version "2.4.20"
-	id("com.google.devtools.ksp") version "2.3.12"
+	kotlin("jvm") version "2.4.21" apply false
+	kotlin("plugin.spring") version "2.4.21" apply false
+	kotlin("plugin.jpa") version "2.4.21" apply false
+	id("com.google.devtools.ksp") version "2.3.16" apply false
+	id("org.springframework.boot") version "4.2.1" apply false
+	id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
-group = "com.joobin"
-version = "0.0.1-SNAPSHOT"
+subprojects {
+	apply(plugin = "org.jetbrains.kotlin.jvm")
+	apply(plugin = "org.jetbrains.kotlin.plugin.spring")
+	apply(plugin = "io.spring.dependency-management")
 
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(25)
+	group = "com.joobin"
+	version = "0.0.1-SNAPSHOT"
+
+	repositories {
+		mavenCentral()
 	}
-}
 
-repositories {
-	mavenCentral()
-}
-
-val querydslVersion = "7.7"
-
-dependencies {
-	implementation("org.springframework.boot:spring-boot-h2console")
-	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	implementation("org.jetbrains.kotlin:kotlin-reflect")
-	implementation("io.github.openfeign.querydsl:querydsl-jpa:$querydslVersion")
-	ksp("io.github.openfeign.querydsl:querydsl-ksp-codegen:$querydslVersion")
-	implementation("tools.jackson.module:jackson-module-kotlin")
-	runtimeOnly("com.h2database:h2")
-	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-kotlin {
-	compilerOptions {
-		freeCompilerArgs.addAll("-Xjsr305=strict")
+	configure<JavaPluginExtension> {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(25)
+		}
 	}
-}
 
-allOpen {
-	annotation("jakarta.persistence.Entity")
-	annotation("jakarta.persistence.MappedSuperclass")
-	annotation("jakarta.persistence.Embeddable")
-}
+	configure<KotlinJvmProjectExtension> {
+		compilerOptions {
+			freeCompilerArgs.addAll("-Xjsr305=strict", "-Xemit-jvm-type-annotations")
+		}
+	}
 
-tasks.withType<Test> {
-	useJUnitPlatform()
+	configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {
+		imports {
+			mavenBom(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+		}
+	}
+
+	dependencies {
+		"implementation"("org.jetbrains.kotlin:kotlin-reflect")
+		"testImplementation"("org.jetbrains.kotlin:kotlin-test-junit5")
+		"testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+	}
+
+	// compose.yaml이 루트에 있어서 작업 디렉터리를 루트로 맞춘다
+	tasks.withType<Test> {
+		useJUnitPlatform()
+		workingDir = rootDir
+	}
+	tasks.withType<org.springframework.boot.gradle.tasks.run.BootRun> {
+		workingDir = rootDir
+	}
 }

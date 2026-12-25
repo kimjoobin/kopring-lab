@@ -1,0 +1,8 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: shop
+  config:
+    import: classpath:application-core.yaml
